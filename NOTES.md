@@ -1,0 +1,40 @@
+# explication des décisions
+
+## différences avec l'exemple (auction-system)
+
+- objets-valeurs en data class (exemple: class)
+  le cours dit qu'un objet-valeur est égal selon ses valeurs, data class fait ça tout seul
+
+- listes fixes en enum (exemple: class UserRole(val role: String))
+  nos valeurs sont données dans les exigences
+
+- ids en String partout (exemple: UUID et String)
+  nos DTO L1 utilisent déjà String
+
+- EmailService.send(email) avec le VO Email (exemple: une méthode par courriel)
+  le VO Email est dans notre modèle du domaine, une seule méthode suffit
+
+- EmailServiceStub garde les courriels envoyés dans une liste (exemple: méthodes vides)
+  nos features vérifient les courriels (ex. "a confirmation email is sent")
+
+- steps avec @Given, @When, @Then de cucumber-java (exemple: cucumber-java8, cucumber-spring et @Mock)
+  cucumber-java est déjà dans le build, et on a des stubs pour tout, donc pas besoin de CucumberBootstrap ni de Mockito
+
+## autres choix
+
+- une façade aussi pour notifications et weather, même si elles passent juste par EmailService et WeatherService
+  l'énoncé dit que chaque sous-domaine donne ses opérations par une façade
+
+- sentiers de la CCN dans TrailRepository, pas dans un service externe
+  le stub du repo contient les sentiers des tests
+
+- InvitationCode garde seulement used, pas le hikerId
+
+- performedBy null veut dire le système (close hike, rando complète, rando réouverte)
+
+
+## AI
+
+- Claude Code: Opus 5.5
+- generate starting files with TODOs to write after we wrote the UMLs
+- double check project structure against the example

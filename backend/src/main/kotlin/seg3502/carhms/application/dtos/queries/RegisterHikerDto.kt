@@ -5,6 +5,7 @@ import java.time.LocalDate
 data class RegisterHikerDto(
     val invitationCode: String,
     val email: String,
+    val password: String,
     val name: String,
     val phoneNumber: String,
     val homeAddress: String,

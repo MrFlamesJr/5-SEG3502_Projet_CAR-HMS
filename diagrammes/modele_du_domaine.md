@@ -8,8 +8,8 @@ classDiagram
   namespace Agrégat_Hiker {
     class Hiker {
       <<entité racine>>
-      id: HikerId
-      userId: UserId
+      id: String
+      userId: String
       email: String
       name: String
       phoneNumber: String
@@ -55,7 +55,7 @@ classDiagram
 
   class UserAccount {
     <<entité racine>>
-    id: UserId
+    id: String
   }
 
   Hiker "1" o-- "1" EmergencyContact
@@ -72,11 +72,11 @@ classDiagram
   namespace Agrégat_Hike {
     class Hike {
       <<entité racine>>
-      id: HikeId
+      id: String
       title: String
       description: String
-      trailId: TrailId
-      organizerId: HikerId
+      trailId: String
+      organizerId: String
       startDateTime: LocalDateTime
       expectedDuration: Duration
       registrationDeadline: LocalDate
@@ -95,21 +95,21 @@ classDiagram
     class StatusChange {
       <<objet-valeur>>
       status: HikeStatus
-      performedBy: UserId [0..1]
+      performedBy: String [0..1]
     }
   }
 
   class Trail {
     <<entité racine>>
-    id: TrailId
+    id: String
   }
   class Hiker {
     <<entité racine>>
-    id: HikerId
+    id: String
   }
   class UserAccount {
     <<entité racine>>
-    id: UserId
+    id: String
   }
 
   Hike "1" o-- "1" HikeStatus
@@ -126,9 +126,9 @@ classDiagram
   namespace Agrégat_SignUp {
     class SignUp {
       <<entité racine>>
-      id: SignUpId
-      hikerId: HikerId
-      hikeId: HikeId
+      id: String
+      hikerId: String
+      hikeId: String
       signedUpAt: LocalDateTime
     }
     class SignUpStatus {
@@ -141,11 +141,11 @@ classDiagram
 
   class Hike {
     <<entité racine>>
-    id: HikeId
+    id: String
   }
   class Hiker {
     <<entité racine>>
-    id: HikerId
+    id: String
   }
 
   SignUp "1" o-- "1" SignUpStatus
@@ -160,7 +160,7 @@ classDiagram
   namespace Agrégat_Trail {
     class Trail {
       <<entité racine>>
-      id: TrailId
+      id: String
       name: String
       type: String
       surface: String
@@ -197,9 +197,9 @@ classDiagram
   namespace Agrégat_UserAccount {
     class UserAccount {
       <<entité racine>>
-      id: UserId
+      id: String
       email: String
-      passwordHash: String
+      password: String
     }
     class Role {
       <<objet-valeur>>
@@ -211,8 +211,8 @@ classDiagram
   namespace Agrégat_Session {
     class Session {
       <<entité racine>>
-      id: SessionId
-      userId: UserId
+      id: String
+      userId: String
     }
   }
 

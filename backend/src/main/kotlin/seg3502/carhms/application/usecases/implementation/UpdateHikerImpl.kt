@@ -4,19 +4,22 @@ import seg3502.carhms.application.dtos.queries.RecordOrganizerCertificationDto
 import seg3502.carhms.application.dtos.queries.UpdateHikerInformationDto
 import seg3502.carhms.application.dtos.queries.UpdateMembershipStatusDto
 import seg3502.carhms.application.usecases.UpdateHiker
+import seg3502.carhms.domain.hikers.facade.HikerFacade
 
 // TODO point 6 : coder selon le diagramme de séquence
 // façades et services en private var dans le constructeur, comme CloseAuctionImpl dans l'exemple
-class UpdateHikerImpl : UpdateHiker {
+class UpdateHikerImpl(
+    private val hikerFacade: HikerFacade
+) : UpdateHiker {
     override fun updateHikerInformation(hikerInfo: UpdateHikerInformationDto) {
-        TODO("point 6")
+        hikerFacade.updateHikerInformation(hikerInfo)
     }
 
     override fun updateMembershipStatus(membershipInfo: UpdateMembershipStatusDto) {
-        TODO("point 6")
+        hikerFacade.updateMembershipStatus(membershipInfo)
     }
 
     override fun recordOrganizerCertification(certificationInfo: RecordOrganizerCertificationDto) {
-        TODO("point 6")
+        hikerFacade.recordOrganizerCertification(certificationInfo)
     }
 }

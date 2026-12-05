@@ -6,8 +6,6 @@ import seg3502.carhms.application.dtos.queries.UpdateMembershipStatusDto
 import seg3502.carhms.domain.trails.entities.Difficulty
 import java.time.LocalDate
 
-// TODO point 6 : coder les méthodes, les renommer ou en ajouter selon les diagrammes de séquence
-// le DTO en paramètre comme Auction.createBid(bidInfo) dans l'exemple
 class Hiker(
     val id: String,
     val userId: String,
@@ -25,14 +23,35 @@ class Hiker(
     var membershipStatus: MembershipStatus
 ) {
     fun updateInformation(hikerInfo: UpdateHikerInformationDto) {
-        TODO("point 6")
+        val parsedSkillLevel = SkillLevel.values().firstOrNull {
+            it.name.equals(hikerInfo.skillLevel, ignoreCase = true)
+        } ?: throw IllegalArgumentException("Skill level is invalid.")
+        name = hikerInfo.name
+        phoneNumber = hikerInfo.phoneNumber
+        homeAddress = hikerInfo.homeAddress
+        birthDate = hikerInfo.birthDate
+        emergencyContact = EmergencyContact(
+            hikerInfo.emergencyContactName,
+            hikerInfo.emergencyContactPhoneNumber
+        )
+        skillLevel = parsedSkillLevel
     }
 
     fun updateMembershipStatus(membershipInfo: UpdateMembershipStatusDto) {
-        TODO("point 6")
+        membershipStatus = MembershipStatus.values().firstOrNull {
+            it.name.equals(membershipInfo.membershipStatus, ignoreCase = true)
+        } ?: throw IllegalArgumentException("Membership status is invalid.")
     }
 
     fun recordCertification(certificationInfo: RecordOrganizerCertificationDto) {
-        TODO("point 6")
+        val parsedLevel = Difficulty.values().firstOrNull {
+            it.name.equals(certificationInfo.organizerLevel, ignoreCase = true)
+        } ?: throw IllegalArgumentException("Organizer level is invalid.")
+        organizerCertification = OrganizerCertification(
+            certificationInfo.certificateNumber,
+            certificationInfo.issueDate,
+            certificationInfo.expirationDate
+        )
+        organizerLevel = parsedLevel
     }
 }

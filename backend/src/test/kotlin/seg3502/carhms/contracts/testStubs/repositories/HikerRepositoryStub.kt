@@ -13,7 +13,7 @@ class HikerRepositoryStub : HikerRepository {
 
     override fun find(id: String): Hiker? = hikers[id]
 
-    override fun findByEmail(email: String): Hiker? {
-        TODO("point 6")
+    override fun findByEmail(email: String): Hiker? = hikers.values.firstOrNull {
+        it.email.equals(email, ignoreCase = true)
     }
 }

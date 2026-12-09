@@ -13,7 +13,5 @@ class TrailRepositoryStub : TrailRepository {
 
     override fun find(id: String): Trail? = trails[id]
 
-    override fun findByName(name: String): Trail? {
-        TODO("point 6")
-    }
+    override fun findByName(name: String): Trail? = trails.values.firstOrNull { it.name == name }
 }

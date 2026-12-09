@@ -1,4 +1,11 @@
 package seg3502.carhms.domain.notifications.facade
 
-// TODO point 6 : une fonction par opération que les Impl appellent dans les diagrammes, comme AuctionFacade dans l'exemple
-interface NotificationFacade
+import seg3502.carhms.domain.hikemanagement.entities.Hike
+import seg3502.carhms.domain.trails.entities.Trail
+
+interface NotificationFacade {
+    fun sendConfirmationEmail(recipient: String)
+    fun sendWaitlistConfirmationEmail(recipient: String)
+    fun sendCancellationEmail(recipient: String, reason: String)
+    fun sendReminderEmail(recipient: String, hike: Hike, trail: Trail, weatherWarning: Boolean)
+}

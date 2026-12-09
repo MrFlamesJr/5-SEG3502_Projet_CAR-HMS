@@ -32,9 +32,30 @@
 
 - performedBy null veut dire le système (close hike, rando complète, rando réouverte)
 
+- create hike, cancel hike et browse hikes for hiker prennent l'id dans le DTO du L1 (organizerId, userId, hikerId)
+  sign up et cancel sign up vérifient le randonneur avec CurrentUserProvider, comme update hiker
+
+- les façades lisent directement les dépôts des autres sous-domaines (comme le diagramme de sign up)
+  TrailFacade n'a donc pas d'opération pour le L2
+
+- saison des sentiers : hiver = décembre à mars, été = avril à novembre
+  les exigences ne donnent pas les mois
+
+- niveau d'habileté et difficulté comparés par leur ordre (BEGINNER et EASY, ..., EXPERT et VERY_DIFFICULT)
+  la feature browse hikes for hiker donne intermediate -> jusqu'à difficult
+
+- date limite atteinte = aujourd'hui est le jour de la date limite ou après
+  même règle pour close hike, sign up et cancel sign up
+
+- BrowseHikes retourne List<HikeDto> au lieu de List<String> (ids)
+  le L1 (cas 11, étape 3) affiche les infos de chaque randonnée et ses places restantes, les ids ne suffisaient pas
+  trailName et organizerName sont null si le sentier ou l'organisateur n'est pas trouvé
+
 
 ## AI
 
 - Claude Code: Opus 5.5
 - generate starting files with TODOs to write after we wrote the UMLs
 - double check project structure against the example
+
+- contrats

@@ -5,6 +5,7 @@ import seg3502.carhms.application.dtos.queries.BrowseHikesForHikerDto
 import seg3502.carhms.application.dtos.queries.CancelHikeDto
 import seg3502.carhms.application.dtos.queries.CloseHikeDto
 import seg3502.carhms.application.dtos.queries.CreateHikeDto
+import seg3502.carhms.application.dtos.queries.HikeDto
 import seg3502.carhms.application.dtos.queries.SendHikeReminderDto
 
 interface HikeManagementFacade {
@@ -12,6 +13,6 @@ interface HikeManagementFacade {
     fun cancelHike(cancelInfo: CancelHikeDto)
     fun closeHike(closeInfo: CloseHikeDto)
     fun sendHikeReminder(reminderInfo: SendHikeReminderDto)
-    fun browseHikes(searchInfo: BrowseHikesDto): List<String>
-    fun browseHikesForHiker(hikerInfo: BrowseHikesForHikerDto): List<String>
+    fun browseHikes(searchInfo: BrowseHikesDto): List<HikeDto>
+    fun browseHikesForHiker(hikerInfo: BrowseHikesForHikerDto): List<HikeDto>
 }

@@ -47,7 +47,9 @@
 - date limite atteinte = aujourd'hui est le jour de la date limite ou après
   même règle pour close hike, sign up et cancel sign up
 
-- browse hikes retourne les ids des randonnées (List<String> dans l'interface du L1)
+- BrowseHikes retourne List<HikeDto> au lieu de List<String> (ids)
+  le L1 (cas 11, étape 3) affiche les infos de chaque randonnée et ses places restantes, les ids ne suffisaient pas
+  trailName et organizerName sont null si le sentier ou l'organisateur n'est pas trouvé
 
 
 ## AI
@@ -55,3 +57,5 @@
 - Claude Code: Opus 5.5
 - generate starting files with TODOs to write after we wrote the UMLs
 - double check project structure against the example
+
+- contrats

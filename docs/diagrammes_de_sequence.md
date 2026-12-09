@@ -669,7 +669,7 @@ sequenceDiagram
   actor V as Visiteur
   participant S as CAR-HMS
   V->>S: Consulter les randonnées, avec ou sans critère (nom du sentier, date, difficulté)
-  S-->>V: Afficher les randonnées ouvertes et complètes qui répondent aux critères, triées par date
+  S-->>V: Afficher les randonnées ouvertes et complètes qui répondent aux critères, triées par date, avec leurs informations et leurs places restantes
 ```
 
 ### Niveau 2
@@ -682,6 +682,8 @@ sequenceDiagram
   participant MF as HikeManagementFacade
   participant HikeR as HikeRepository
   participant TR as TrailRepository
+  participant HR as HikerRepository
+  participant SR as SignUpRepository
 
   V->>U: browseHikes(dto)
   U->>MF: browseHikes(dto)
@@ -692,7 +694,16 @@ sequenceDiagram
     TR-->>MF: trail
   end
   Note right of MF: Garder les randonnées OPEN ou FULL qui répondent aux critères (sentier, date, difficulté), triées par date.
-  MF-->>U: ids des randonnées
+  loop Chaque randonnée gardée
+    MF->>TR: find(hike.trailId)
+    TR-->>MF: trail
+    MF->>HR: find(hike.organizerId)
+    HR-->>MF: organizer
+    MF->>SR: findByHike(hike.id)
+    SR-->>MF: inscriptions
+    Note right of MF: places restantes = capacité moins inscriptions CONFIRMED
+  end
+  MF-->>U: liste de HikeDto
   U-->>V: Afficher les randonnées
 ```
 
@@ -706,7 +717,7 @@ sequenceDiagram
   actor H as Randonneur authentifié
   participant S as CAR-HMS
   H->>S: Consulter les randonnées pour son niveau d'habileté
-  S-->>H: Afficher les randonnées ouvertes et complètes dont la difficulté est au plus un niveau au-dessus du sien
+  S-->>H: Afficher les randonnées ouvertes et complètes dont la difficulté est au plus un niveau au-dessus du sien, avec leurs informations et leurs places restantes
 ```
 
 ### Niveau 2
@@ -719,6 +730,8 @@ sequenceDiagram
   participant MF as HikeManagementFacade
   participant HR as HikerRepository
   participant HikeR as HikeRepository
+  participant TR as TrailRepository
+  participant SR as SignUpRepository
 
   H->>U: browseHikesForHiker(dto)
   U->>MF: browseHikesForHiker(dto)
@@ -731,7 +744,16 @@ sequenceDiagram
     MF->>HikeR: findAll()
     HikeR-->>MF: randonnées
     Note right of MF: Garder les randonnées OPEN ou FULL dont la difficulté est au plus un niveau au-dessus de hiker.skillLevel, triées par date.
-    MF-->>U: ids des randonnées
+    loop Chaque randonnée gardée
+      MF->>TR: find(hike.trailId)
+      TR-->>MF: trail
+      MF->>HR: find(hike.organizerId)
+      HR-->>MF: organizer
+      MF->>SR: findByHike(hike.id)
+      SR-->>MF: inscriptions
+      Note right of MF: places restantes = capacité moins inscriptions CONFIRMED
+    end
+    MF-->>U: liste de HikeDto
     U-->>H: Afficher les randonnées
   end
 ```

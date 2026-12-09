@@ -5,6 +5,7 @@ import seg3502.carhms.application.dtos.queries.BrowseHikesForHikerDto
 import seg3502.carhms.application.dtos.queries.CancelHikeDto
 import seg3502.carhms.application.dtos.queries.CloseHikeDto
 import seg3502.carhms.application.dtos.queries.CreateHikeDto
+import seg3502.carhms.application.dtos.queries.HikeDto
 import seg3502.carhms.application.dtos.queries.SendHikeReminderDto
 import seg3502.carhms.application.services.DomainEventEmitter
 import seg3502.carhms.domain.hikemanagement.entities.Hike
@@ -118,7 +119,7 @@ class HikeManagementFacadeImpl(
         }
     }
 
-    override fun browseHikes(searchInfo: BrowseHikesDto): List<String> {
+    override fun browseHikes(searchInfo: BrowseHikesDto): List<HikeDto> {
         var hikes = openOrFullHikes()
         if (searchInfo.trailName != null) {
             val trail = trailRepository.findByName(searchInfo.trailName)
@@ -130,16 +131,35 @@ class HikeManagementFacadeImpl(
         if (searchInfo.difficulty != null) {
             hikes = hikes.filter { it.difficulty.name.equals(searchInfo.difficulty, ignoreCase = true) }
         }
-        return hikes.sortedBy { it.startDateTime }.map { it.id }
+        return hikes.sortedBy { it.startDateTime }.map { toHikeDto(it) }
     }
 
     // SkillLevel et Difficulty ont 4 niveaux dans le même ordre (BEGINNER et EASY, ..., EXPERT et VERY_DIFFICULT)
-    override fun browseHikesForHiker(hikerInfo: BrowseHikesForHikerDto): List<String> {
+    override fun browseHikesForHiker(hikerInfo: BrowseHikesForHikerDto): List<HikeDto> {
         val hiker = hikerRepository.find(hikerInfo.hikerId) ?: throw IllegalArgumentException("Hiker does not exist.")
         return openOrFullHikes()
             .filter { it.difficulty.ordinal <= hiker.skillLevel.ordinal + 1 }
             .sortedBy { it.startDateTime }
-            .map { it.id }
+            .map { toHikeDto(it) }
+    }
+
+    // places restantes = capacité moins inscriptions confirmées (L1, cas 11, étape 3)
+    private fun toHikeDto(hike: Hike): HikeDto {
+        val trail = trailRepository.find(hike.trailId)
+        val organizer = hikerRepository.find(hike.organizerId)
+        val confirmedCount = signUpRepository.findByHike(hike.id).count { it.signUpStatus == SignUpStatus.CONFIRMED }
+        return HikeDto(
+            hikeId = hike.id,
+            title = hike.title,
+            description = hike.description,
+            trailName = trail?.name,
+            difficulty = hike.difficulty.name,
+            startDateTime = hike.startDateTime,
+            expectedDuration = hike.expectedDuration,
+            registrationDeadline = hike.registrationDeadline,
+            organizerName = organizer?.name,
+            remainingPlaces = hike.capacity - confirmedCount
+        )
     }
 
     private fun requireHike(hikeId: String): Hike =

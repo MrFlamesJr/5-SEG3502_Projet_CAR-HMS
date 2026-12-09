@@ -1,4 +1,8 @@
 package seg3502.carhms.domain.weather.facade
 
-// TODO point 6 : une fonction par opération que les Impl appellent dans les diagrammes, comme AuctionFacade dans l'exemple
-interface WeatherFacade
+import seg3502.carhms.domain.weather.entities.Forecast
+import java.time.LocalDate
+
+interface WeatherFacade {
+    fun getForecast(startPoint: String, date: LocalDate): Forecast?
+}

@@ -4,6 +4,10 @@ Le L1 montre les échanges entre l'acteur et le système. Le L2 montre les appel
 
 Pour les cas authentifiés, l'identité vient de la session et n'est pas dans le DTO.
 
+Pour create hike, cancel hike et browse hikes for hiker, l'id vient du DTO du L1 (organizerId, userId ou hikerId).
+
+Fermer une randonnée et envoyer un rappel sont lancés par la minuterie du système (voir le diagramme de contexte du L1).
+
 Pour les courriels, NotificationFacade crée un Email et appelle EmailService.send(email) dans application.services.
 
 ## register_hiker
@@ -402,5 +406,332 @@ sequenceDiagram
     end
     RF-->>U: Annulation confirmée
     U-->>H: Confirmer l'annulation
+  end
+```
+
+## create_hike
+
+### Niveau 1
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Organisateur authentifié
+  participant S as CAR-HMS
+  O->>S: Soumettre les informations de la randonnée
+  alt Informations valides
+    S-->>O: Confirmer la randonnée créée et ouverte, avec la difficulté du sentier
+  else Sentier absent des données de la CCN, date hors saison, date limite trop tôt, certification expirée ou niveau trop bas
+    S-->>O: Refuser la création, aucune randonnée n'est créée
+  end
+```
+
+### Niveau 2
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Organisateur authentifié
+  participant U as CreateHikeImpl
+  participant MF as HikeManagementFacade
+  participant TR as TrailRepository
+  participant HR as HikerRepository
+  participant HFct as HikeFactory
+  participant HikeR as HikeRepository
+  participant E as DomainEventEmitter
+
+  O->>U: createHike(dto)
+  U->>MF: createHike(dto)
+  MF->>TR: findByName(dto.trailName)
+  TR-->>MF: trail
+  MF->>HR: find(dto.organizerId)
+  HR-->>MF: organizer
+  Note right of MF: Vérifier les champs, le sentier (randonnée permise), la saison, la date limite, la certification et le niveau de l'organisateur.
+  alt Sentier introuvable ou informations invalides
+    MF-->>U: Refus de la création
+    U-->>O: Échec, aucune randonnée créée
+  else Informations valides
+    MF->>HFct: createHike(dto, trail.id, trail.difficulty, organizer.userId)
+    HFct-->>MF: hike
+    Note right of HFct: La randonnée est OPEN. Son premier StatusChange garde le userId de l'organisateur.
+    MF->>HikeR: save(hike)
+    HikeR-->>MF: hike
+    MF->>E: emit(HikeCreated)
+    MF-->>U: hikeId
+    U-->>O: Confirmer la création
+  end
+```
+
+## cancel_hike
+
+### Niveau 1
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Organisateur ou administrateur authentifié
+  participant S as CAR-HMS
+  actor R as Randonneur inscrit
+  O->>S: Annuler une randonnée avec un motif
+  alt Organisateur de la randonnée ou administrateur, randonnée pas commencée et motif donné
+    S-->>O: Confirmer l'annulation de la randonnée et de ses inscriptions
+    S-->>R: Courriel d'annulation avec le motif
+  else Autre utilisateur, randonnée déjà annulée ou commencée, ou motif vide
+    S-->>O: Refuser l'annulation, la randonnée ne change pas
+  end
+```
+
+### Niveau 2
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor O as Organisateur ou administrateur authentifié
+  participant U as CancelHikeImpl
+  participant MF as HikeManagementFacade
+  participant HikeR as HikeRepository
+  participant HR as HikerRepository
+  participant I as IdentityFacade
+  participant UAR as UserAccountRepository
+  participant Hike as Hike
+  participant SR as SignUpRepository
+  participant SU as SignUp
+  participant E as DomainEventEmitter
+  participant N as NotificationFacade
+  participant ES as EmailService
+
+  O->>U: cancelHike(dto)
+  U->>MF: cancelHike(dto)
+  MF->>HikeR: find(dto.hikeId)
+  HikeR-->>MF: hike
+  MF->>HR: find(hike.organizerId)
+  HR-->>MF: organizer
+  opt dto.userId n'est pas organizer.userId
+    MF->>I: isAdministrator(dto.userId)
+    I->>UAR: find(dto.userId)
+    UAR-->>I: userAccount
+    I-->>MF: rôle administrateur ou non
+  end
+  Note right of MF: Vérifier le motif, que la randonnée n'est pas déjà annulée et qu'elle n'a pas commencé.
+  alt Ni organisateur ni administrateur, randonnée déjà annulée ou commencée, ou motif vide
+    MF-->>U: Refus de l'annulation
+    U-->>O: Échec, randonnée inchangée
+  else Annulation permise
+    MF->>Hike: cancel(dto.reason, dto.userId)
+    MF->>HikeR: save(hike)
+    HikeR-->>MF: hike
+    MF->>E: emit(HikeCancelled)
+    MF->>SR: findByHike(dto.hikeId)
+    SR-->>MF: inscriptions de la randonnée
+    loop Chaque inscription CONFIRMED ou WAITLISTED
+      MF->>SU: cancel()
+      MF->>SR: save(signup)
+      SR-->>MF: signup
+      MF->>E: emit(SignUpCancelled)
+      MF->>HR: find(signup.hikerId)
+      HR-->>MF: hiker
+      MF->>N: sendCancellationEmail(hiker.email, dto.reason)
+      N->>N: Construire Email(hiker.email, message)
+      N->>ES: send(email)
+      ES-->>N: Envoi terminé
+      N-->>MF: Courriel envoyé
+    end
+    MF-->>U: Succès
+    U-->>O: Confirmer l'annulation
+  end
+```
+
+## close_hike
+
+### Niveau 1
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor M as Minuterie
+  participant S as CAR-HMS
+  M->>S: Fermer une randonnée
+  alt Randonnée ouverte ou complète et date limite atteinte
+    S-->>M: Randonnée fermée, le système est noté comme auteur
+  else Date limite pas atteinte
+    S-->>M: Refus, la randonnée reste ouverte
+  end
+```
+
+### Niveau 2
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor M as Minuterie
+  participant U as CloseHikeImpl
+  participant MF as HikeManagementFacade
+  participant HikeR as HikeRepository
+  participant Hike as Hike
+  participant E as DomainEventEmitter
+
+  M->>U: closeHike(dto)
+  U->>MF: closeHike(dto)
+  MF->>HikeR: find(dto.hikeId)
+  HikeR-->>MF: hike
+  Note right of MF: Vérifier que la randonnée est OPEN ou FULL et que la date limite est atteinte.
+  alt Pas OPEN ni FULL, ou date limite pas atteinte
+    MF-->>U: Refus, randonnée inchangée
+    U-->>M: Échec
+  else Fermeture permise
+    MF->>Hike: close()
+    Note right of Hike: performedBy est vide, c'est le système qui ferme.
+    MF->>HikeR: save(hike)
+    HikeR-->>MF: hike
+    MF->>E: emit(HikeClosed)
+    MF-->>U: Succès
+    U-->>M: Randonnée fermée
+  end
+```
+
+## send_hike_reminder
+
+### Niveau 1
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor M as Minuterie
+  participant S as CAR-HMS
+  participant W as Service météorologique
+  actor R as Randonneur confirmé
+  M->>S: Envoyer le rappel d'une randonnée qui a lieu demain
+  S->>W: Demander les prévisions au point de départ pour la date de la randonnée
+  alt Prévisions reçues
+    W-->>S: Pluie ou neige prévue, ou non
+  else Le service ne répond pas
+    Note right of S: Pas d'avertissement météo
+  end
+  S-->>R: Courriel de rappel (date, heure, sentier, point de départ), avec un avertissement si pluie ou neige
+```
+
+### Niveau 2
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor M as Minuterie
+  participant U as SendHikeReminderImpl
+  participant MF as HikeManagementFacade
+  participant HikeR as HikeRepository
+  participant TR as TrailRepository
+  participant W as WeatherFacade
+  participant WS as WeatherService
+  participant SR as SignUpRepository
+  participant HR as HikerRepository
+  participant N as NotificationFacade
+  participant ES as EmailService
+
+  M->>U: sendHikeReminder(dto)
+  U->>MF: sendHikeReminder(dto)
+  MF->>HikeR: find(dto.hikeId)
+  HikeR-->>MF: hike
+  Note right of MF: Vérifier que la randonnée a lieu demain et qu'elle n'est pas annulée.
+  alt Randonnée pas demain ou annulée
+    MF-->>U: Refus, aucun rappel
+    U-->>M: Échec
+  else Rappel permis
+    MF->>TR: find(hike.trailId)
+    TR-->>MF: trail
+    MF->>W: getForecast(trail.startPoint, date de la randonnée)
+    W->>WS: getForecast(trail.startPoint, date)
+    WS-->>W: forecast, ou rien si le service ne répond pas
+    W-->>MF: forecast
+    MF->>SR: findByHike(dto.hikeId)
+    SR-->>MF: inscriptions de la randonnée
+    loop Chaque inscription CONFIRMED
+      MF->>HR: find(signup.hikerId)
+      HR-->>MF: hiker
+      MF->>N: sendReminderEmail(hiker.email, hike, trail, weatherWarning)
+      Note right of N: weatherWarning est vrai si pluie ou neige est prévue. Sans prévision, il est faux.
+      N->>N: Construire Email(hiker.email, message)
+      N->>ES: send(email)
+      ES-->>N: Envoi terminé
+      N-->>MF: Courriel envoyé
+    end
+    MF-->>U: Succès
+    U-->>M: Rappels envoyés
+  end
+```
+
+## browse_hikes
+
+### Niveau 1
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor V as Visiteur
+  participant S as CAR-HMS
+  V->>S: Consulter les randonnées, avec ou sans critère (nom du sentier, date, difficulté)
+  S-->>V: Afficher les randonnées ouvertes et complètes qui répondent aux critères, triées par date
+```
+
+### Niveau 2
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor V as Visiteur
+  participant U as BrowseHikesImpl
+  participant MF as HikeManagementFacade
+  participant HikeR as HikeRepository
+  participant TR as TrailRepository
+
+  V->>U: browseHikes(dto)
+  U->>MF: browseHikes(dto)
+  MF->>HikeR: findAll()
+  HikeR-->>MF: randonnées
+  opt dto.trailName donné
+    MF->>TR: findByName(dto.trailName)
+    TR-->>MF: trail
+  end
+  Note right of MF: Garder les randonnées OPEN ou FULL qui répondent aux critères (sentier, date, difficulté), triées par date.
+  MF-->>U: ids des randonnées
+  U-->>V: Afficher les randonnées
+```
+
+## browse_hikes_for_hiker
+
+### Niveau 1
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor H as Randonneur authentifié
+  participant S as CAR-HMS
+  H->>S: Consulter les randonnées pour son niveau d'habileté
+  S-->>H: Afficher les randonnées ouvertes et complètes dont la difficulté est au plus un niveau au-dessus du sien
+```
+
+### Niveau 2
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor H as Randonneur authentifié
+  participant U as BrowseHikesImpl
+  participant MF as HikeManagementFacade
+  participant HR as HikerRepository
+  participant HikeR as HikeRepository
+
+  H->>U: browseHikesForHiker(dto)
+  U->>MF: browseHikesForHiker(dto)
+  MF->>HR: find(dto.hikerId)
+  HR-->>MF: hiker
+  alt Randonneur introuvable
+    MF-->>U: Refus
+    U-->>H: Échec
+  else Randonneur trouvé
+    MF->>HikeR: findAll()
+    HikeR-->>MF: randonnées
+    Note right of MF: Garder les randonnées OPEN ou FULL dont la difficulté est au plus un niveau au-dessus de hiker.skillLevel, triées par date.
+    MF-->>U: ids des randonnées
+    U-->>H: Afficher les randonnées
   end
 ```

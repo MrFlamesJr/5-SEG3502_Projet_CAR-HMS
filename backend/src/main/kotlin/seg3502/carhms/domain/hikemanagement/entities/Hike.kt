@@ -5,7 +5,6 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 
-// TODO point 6 : coder les méthodes, les renommer ou en ajouter selon les diagrammes de séquence
 // chaque méthode change hikeStatus et ajoute un StatusChange. performedBy null = le système (close, markAsFull, reopen)
 class Hike(
     val id: String,
@@ -25,19 +24,24 @@ class Hike(
 
     // sign up : la dernière place est prise
     fun markAsFull() {
-        TODO("point 6")
+        hikeStatus = HikeStatus.FULL
+        statusChanges.add(StatusChange(HikeStatus.FULL, null))
     }
 
     // cancel sign up : une place se libère et personne n'est en attente
     fun reopen() {
-        TODO("point 6")
+        hikeStatus = HikeStatus.OPEN
+        statusChanges.add(StatusChange(HikeStatus.OPEN, null))
     }
 
     fun close() {
-        TODO("point 6")
+        hikeStatus = HikeStatus.CLOSED
+        statusChanges.add(StatusChange(HikeStatus.CLOSED, null))
     }
 
     fun cancel(reason: String, performedBy: String) {
-        TODO("point 6")
+        cancellationReason = reason
+        hikeStatus = HikeStatus.CANCELLED
+        statusChanges.add(StatusChange(HikeStatus.CANCELLED, performedBy))
     }
 }

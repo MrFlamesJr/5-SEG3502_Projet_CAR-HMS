@@ -1,4 +1,4 @@
 package seg3502.carhms.domain.trails.facade
 
-// TODO point 6 : une fonction par opération que les Impl appellent dans les diagrammes, comme AuctionFacade dans l'exemple
+// pas d'opération pour le L2 : create hike, browse hikes et send hike reminder lisent TrailRepository
 interface TrailFacade

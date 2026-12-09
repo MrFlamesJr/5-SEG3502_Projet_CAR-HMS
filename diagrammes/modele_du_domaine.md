@@ -119,6 +119,8 @@ classDiagram
   StatusChange "0..*" ..> "0..1" UserAccount : performedBy
 ```
 
+Un performedBy vide veut dire que c'est le système qui a fait le changement (fermeture, randonnée complète, randonnée réouverte).
+
 ## Inscriptions aux randonnées (hikeregistration)
 
 ```mermaid

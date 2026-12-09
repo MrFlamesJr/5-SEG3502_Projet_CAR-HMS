@@ -32,6 +32,23 @@
 
 - performedBy null veut dire le système (close hike, rando complète, rando réouverte)
 
+- create hike, cancel hike et browse hikes for hiker prennent l'id dans le DTO du L1 (organizerId, userId, hikerId)
+  sign up et cancel sign up vérifient le randonneur avec CurrentUserProvider, comme update hiker
+
+- les façades lisent directement les dépôts des autres sous-domaines (comme le diagramme de sign up)
+  TrailFacade n'a donc pas d'opération pour le L2
+
+- saison des sentiers : hiver = décembre à mars, été = avril à novembre
+  les exigences ne donnent pas les mois
+
+- niveau d'habileté et difficulté comparés par leur ordre (BEGINNER et EASY, ..., EXPERT et VERY_DIFFICULT)
+  la feature browse hikes for hiker donne intermediate -> jusqu'à difficult
+
+- date limite atteinte = aujourd'hui est le jour de la date limite ou après
+  même règle pour close hike, sign up et cancel sign up
+
+- browse hikes retourne les ids des randonnées (List<String> dans l'interface du L1)
+
 
 ## AI
 

@@ -61,11 +61,10 @@ class HikeRegistrationFacadeImpl(
             }
             notificationFacade.sendConfirmationEmail(hiker.email)
         } else {
-            val waitlistPosition = signUps.count { it.signUpStatus == SignUpStatus.WAITLISTED } + 1
             val signUp = signUpFactory.createSignUp(signUpInfo, SignUpStatus.WAITLISTED)
             signUpRepository.save(signUp)
             eventEmitter.emit(SignUpCreated(UUID.randomUUID(), Date(), signUp.id, hiker.id, hike.id))
-            notificationFacade.sendWaitlistConfirmationEmail(hiker.email, waitlistPosition)
+            notificationFacade.sendWaitlistConfirmationEmail(hiker.email)
         }
     }
 

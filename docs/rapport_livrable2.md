@@ -34,6 +34,7 @@ Ce rapport est pour le professeur et les correcteurs. Il contient le modèle du 
 - Une façade peut lire le dépôt d'un autre sous-domaine, par exemple l'inscription lit HikeRepository.
 - Fermer une randonnée et envoyer le rappel sont lancés par une minuterie du système.
 - On a changé BrowseHikes pour qu'il retourne des HikeDto, parce qu'il faut afficher les places restantes.
+- Le courriel de confirmation de liste d'attente confirme l'inscription; la position n'est pas incluse, car le contrat Cucumber ne la spécifie pas.
 
 # Modèle du domaine
 
@@ -544,8 +545,8 @@ sequenceDiagram
     S-->>H: Confirmer l'inscription
     S-->>H: Envoyer un courriel de confirmation
   else Admissible mais randonnée complète et inscriptions ouvertes
-    S-->>H: Confirmer l'ajout à la liste d'attente et sa position
-    S-->>H: Envoyer un courriel indiquant la position dans la liste
+    S-->>H: Confirmer l'ajout à la liste d'attente
+    S-->>H: Envoyer un courriel de confirmation de liste d'attente
   else Déjà inscrit, adhésion inactive, niveau insuffisant ou inscriptions fermées
     S-->>H: Refuser, aucune inscription supplémentaire n'est créée
   end
@@ -602,14 +603,13 @@ sequenceDiagram
       RF-->>U: Inscription confirmée
       U-->>H: Confirmer l'inscription
     else Aucune place, inscriptions toujours ouvertes
-      RF->>RF: Calculer la position (inscriptions WAITLISTED + 1)
       RF->>SF: createSignUp(dto, WAITLISTED)
       SF-->>RF: signup
       RF->>SR: save(signup)
       SR-->>RF: signup
       RF->>E: emit(SignUpCreated)
-      RF->>N: sendWaitlistConfirmationEmail(hiker.email, position)
-      N->>N: Construire Email avec la position
+      RF->>N: sendWaitlistConfirmationEmail(hiker.email)
+      N->>N: Construire Email(hiker.email, message)
       N->>ES: send(email)
       ES-->>N: Envoi terminé
       N-->>RF: Courriel envoyé
@@ -693,7 +693,7 @@ sequenceDiagram
       HikeR-->>RF: hike rouverte
       RF->>E: emit(HikeReopened)
     else L'inscription annulée était CONFIRMED, la liste d'attente est vide et la randonnée est OPEN
-      Note right of RF: La randonnée reste ouverte; aucun changement d'état ni événement HikeReopened.
+      Note right of RF: La randonnée reste ouverte, aucun changement d'état ni événement HikeReopened.
     else L'inscription annulée était WAITLISTED
       Note right of RF: Aucun transfert de place. L'inscription est retirée de la liste d'attente.
     end

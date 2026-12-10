@@ -632,14 +632,10 @@ class StepsDefinition {
         assertEquals(SignUpStatus.WAITLISTED, signUpOf(hikerId, hikeId)?.signUpStatus)
     }
 
-    @Then("the waitlist confirmation email states position {int}")
-    fun waitlistConfirmationEmailStatesPosition(position: Int) {
+    @Then("a waitlist confirmation email is sent")
+    fun aWaitlistConfirmationEmailIsSent() {
         val hiker = hikerRepository.find(hikerId)!!
-        assertTrue(
-            emailService.sentEmails.contains(
-                Email(hiker.email, "You are on the waitlist. Your position is $position.")
-            )
-        )
+        assertTrue(emailService.sentEmails.contains(Email(hiker.email, "You are on the waitlist.")))
     }
 
     @Then("no additional signup is created")

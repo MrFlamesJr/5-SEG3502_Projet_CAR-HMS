@@ -13,7 +13,5 @@ class HikeRepositoryStub : HikeRepository {
 
     override fun find(id: String): Hike? = hikes[id]
 
-    override fun findAll(): List<Hike> {
-        TODO("point 6")
-    }
+    override fun findAll(): List<Hike> = hikes.values.toList()
 }

@@ -380,6 +380,13 @@ class StepsDefinition {
         StepsUtils.createSignUp(signUpRepository, hikerId, hikeId, SignUpStatus.CONFIRMED)
     }
 
+    @Given("hike {string} is full")
+    fun markHikeFullForCancellation(hikeId: String) {
+        val hike = hikeRepository.find(hikeId) ?: throw AssertionError("Hike $hikeId was not found.")
+        hike.markAsFull()
+        hikeRepository.save(hike)
+    }
+
     @Given("rain or snow is forecast for hike {string}")
     fun rainOrSnowIsForecast(hikeId: String) {
         val trail = trailRepository.find(hikeRepository.find(hikeId)!!.trailId)!!
@@ -625,10 +632,14 @@ class StepsDefinition {
         assertEquals(SignUpStatus.WAITLISTED, signUpOf(hikerId, hikeId)?.signUpStatus)
     }
 
-    @Then("a waitlist confirmation email is sent")
-    fun aWaitlistConfirmationEmailIsSent() {
+    @Then("the waitlist confirmation email states position {int}")
+    fun waitlistConfirmationEmailStatesPosition(position: Int) {
         val hiker = hikerRepository.find(hikerId)!!
-        assertTrue(emailService.sentEmails.contains(Email(hiker.email, "You are on the waitlist.")))
+        assertTrue(
+            emailService.sentEmails.contains(
+                Email(hiker.email, "You are on the waitlist. Your position is $position.")
+            )
+        )
     }
 
     @Then("no additional signup is created")
@@ -707,6 +718,17 @@ class StepsDefinition {
     fun thePlaceIsReleased() {
         assertEquals(0, signUpRepository.findByHike(hikeId).count { it.signUpStatus == SignUpStatus.CONFIRMED })
         assertEquals(HikeStatus.OPEN, hikeRepository.find(hikeId)!!.hikeStatus)
+    }
+
+    @Then("no HikeReopened event is emitted")
+    fun noHikeReopenedEventIsEmitted() {
+        assertNull(eventEmitter.retrieveHikeReopenedEvent())
+    }
+
+    @Then("hike {string} is reopened")
+    fun hikeIsReopened(hikeId: String) {
+        assertEquals(HikeStatus.OPEN, hikeRepository.find(hikeId)!!.hikeStatus)
+        assertNotNull(eventEmitter.retrieveHikeReopenedEvent())
     }
 
     @Then("hiker {string} receives the released place")

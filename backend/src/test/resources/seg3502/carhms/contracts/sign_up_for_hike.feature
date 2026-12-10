@@ -14,7 +14,16 @@ Feature: Sign up for hike
     And the hike difficulty is at most one level above the hiker's skill level
     When hiker "hiker-1" signs up for hike "hike-1"
     Then hiker "hiker-1" is added to the waitlist for hike "hike-1"
-    And a waitlist confirmation email is sent
+    And the waitlist confirmation email states position 1
+
+  Scenario: Hiker receives their position behind existing waitlisted hikers
+    Given hiker "hiker-1" has an active membership
+    And hike "hike-1" is full and registration is still open
+    And hiker "hiker-2" is first on the waitlist for hike "hike-1"
+    And the hike difficulty is at most one level above the hiker's skill level
+    When hiker "hiker-1" signs up for hike "hike-1"
+    Then hiker "hiker-1" is added to the waitlist for hike "hike-1"
+    And the waitlist confirmation email states position 2
 
   Scenario: Hiker is already signed up for the hike
     Given hiker "hiker-1" already has a signup for hike "hike-1"

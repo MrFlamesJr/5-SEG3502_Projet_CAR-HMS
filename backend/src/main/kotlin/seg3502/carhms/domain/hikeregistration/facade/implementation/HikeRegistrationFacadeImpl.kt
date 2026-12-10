@@ -61,10 +61,11 @@ class HikeRegistrationFacadeImpl(
             }
             notificationFacade.sendConfirmationEmail(hiker.email)
         } else {
+            val waitlistPosition = signUps.count { it.signUpStatus == SignUpStatus.WAITLISTED } + 1
             val signUp = signUpFactory.createSignUp(signUpInfo, SignUpStatus.WAITLISTED)
             signUpRepository.save(signUp)
             eventEmitter.emit(SignUpCreated(UUID.randomUUID(), Date(), signUp.id, hiker.id, hike.id))
-            notificationFacade.sendWaitlistConfirmationEmail(hiker.email)
+            notificationFacade.sendWaitlistConfirmationEmail(hiker.email, waitlistPosition)
         }
     }
 
@@ -95,7 +96,7 @@ class HikeRegistrationFacadeImpl(
                 if (promotedHiker != null) {
                     notificationFacade.sendConfirmationEmail(promotedHiker.email)
                 }
-            } else {
+            } else if (hike.hikeStatus == HikeStatus.FULL) {
                 hike.reopen()
                 hikeRepository.save(hike)
                 eventEmitter.emit(HikeReopened(UUID.randomUUID(), Date(), hike.id))

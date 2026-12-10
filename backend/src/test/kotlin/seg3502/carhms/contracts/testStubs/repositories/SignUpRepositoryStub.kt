@@ -13,7 +13,6 @@ class SignUpRepositoryStub : SignUpRepository {
 
     override fun find(id: String): SignUp? = signUps[id]
 
-    override fun findByHike(hikeId: String): List<SignUp> {
-        TODO("point 6")
-    }
+    override fun findByHike(hikeId: String): List<SignUp> =
+        signUps.values.filter { it.hikeId == hikeId }
 }

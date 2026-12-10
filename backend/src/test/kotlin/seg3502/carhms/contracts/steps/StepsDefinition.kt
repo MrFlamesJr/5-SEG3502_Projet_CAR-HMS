@@ -50,6 +50,7 @@ import seg3502.carhms.domain.hikers.entities.OrganizerCertification
 import seg3502.carhms.domain.hikers.entities.SkillLevel
 import seg3502.carhms.domain.hikemanagement.entities.Hike
 import seg3502.carhms.domain.hikemanagement.entities.HikeStatus
+import seg3502.carhms.domain.hikemanagement.facade.implementation.HikeManagementFacadeImpl
 import seg3502.carhms.domain.hikeregistration.entities.SignUp
 import seg3502.carhms.domain.hikeregistration.entities.SignUpStatus
 import seg3502.carhms.domain.identity.entities.Role
@@ -60,7 +61,9 @@ import seg3502.carhms.domain.hikeregistration.facade.implementation.HikeRegistra
 import seg3502.carhms.domain.notifications.facade.implementation.NotificationFacadeImpl
 import seg3502.carhms.domain.trails.entities.Difficulty
 import seg3502.carhms.domain.trails.entities.Season
+import seg3502.carhms.domain.trails.facade.implementation.TrailFacadeImpl
 import seg3502.carhms.domain.weather.entities.Forecast
+import seg3502.carhms.domain.weather.facade.implementation.WeatherFacadeImpl
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -90,6 +93,19 @@ class StepsDefinition {
         eventEmitter
     )
     private val notificationFacade = NotificationFacadeImpl(emailService)
+    private val trailFacade = TrailFacadeImpl(trailRepository)
+    private val weatherFacade = WeatherFacadeImpl(weatherService)
+    private val hikeManagementFacade = HikeManagementFacadeImpl(
+        hikeRepository,
+        HikeFactoryStub(),
+        trailFacade,
+        hikerRepository,
+        signUpRepository,
+        identityFacade,
+        currentUserProvider,
+        eventEmitter,
+        notificationFacade
+    )
     private val hikeRegistrationFacade = HikeRegistrationFacadeImpl(
         hikerRepository,
         hikeRepository,
@@ -103,6 +119,16 @@ class StepsDefinition {
     private val updateHiker = UpdateHikerImpl(hikerFacade)
     private val signUpForHike = SignUpForHikeImpl(hikeRegistrationFacade)
     private val cancelSignUp = CancelSignUpImpl(hikeRegistrationFacade)
+    private val createHike = CreateHikeImpl(hikeManagementFacade)
+    private val cancelHike = CancelHikeImpl(hikeManagementFacade)
+    private val closeHike = CloseHikeImpl(hikeManagementFacade)
+    private val browseHikes = BrowseHikesImpl(hikeManagementFacade)
+    private val sendHikeReminder = SendHikeReminderImpl(
+        hikeManagementFacade,
+        trailFacade,
+        weatherFacade,
+        notificationFacade
+    )
 
     private var currentInvitationCode = ""
     private var currentRegistrationEmail = "visitor@example.com"
@@ -655,37 +681,51 @@ class StepsDefinition {
     @When("organizer {string} creates a hike with valid information")
     fun organizerCreatesValidHike(organizerId: String) {
         currentUserProvider.userId = organizerId
-        CreateHikeImpl().createHike(createHikeDto(organizerId))
+        createHike.createHike(createHikeDto(organizerId))
     }
 
     @When("organizer {string} creates a hike on a trail that is not in the NCC data")
     fun organizerCreatesHikeOnUnknownTrail(organizerId: String) {
         currentUserProvider.userId = organizerId
-        CreateHikeImpl().createHike(createHikeDto(organizerId, trailName = "Unknown trail"))
+        attempt { createHike.createHike(createHikeDto(organizerId, trailName = "Unknown trail")) }
     }
 
     @When("organizer {string} creates a hike outside the trail season")
     fun organizerCreatesHikeOutsideSeason(organizerId: String) {
         currentUserProvider.userId = organizerId
-        CreateHikeImpl().createHike(createHikeDto(organizerId, startDate = LocalDateTime.now().plusMonths(6)))
+        val startDate = LocalDateTime.now().plusMonths(6)
+        val startMonthIsSummer = startDate.monthValue in 5..10
+        val oppositeSeason = if (startMonthIsSummer) Season.WINTER else Season.SUMMER
+        createTrailForHike("trail-1", Difficulty.MODERATE, season = oppositeSeason)
+        attempt {
+            createHike.createHike(
+                createHikeDto(
+                    organizerId,
+                    startDate = startDate,
+                    deadline = startDate.toLocalDate().minusDays(2)
+                )
+            )
+        }
     }
 
     @When("organizer {string} creates a hike with a registration deadline more than two weeks before the hike")
     fun organizerCreatesHikeWithEarlyDeadline(organizerId: String) {
         currentUserProvider.userId = organizerId
-        CreateHikeImpl().createHike(
-            createHikeDto(
-                organizerId,
-                deadline = LocalDate.now().plusDays(1),
-                startDate = LocalDateTime.now().plusDays(30)
+        attempt {
+            createHike.createHike(
+                createHikeDto(
+                    organizerId,
+                    deadline = LocalDate.now().plusDays(1),
+                    startDate = LocalDateTime.now().plusDays(30)
+                )
             )
-        )
+        }
     }
 
     @When("organizer {string} creates a hike")
     fun organizerCreatesHike(organizerId: String) {
         currentUserProvider.userId = organizerId
-        CreateHikeImpl().createHike(createHikeDto(organizerId))
+        attempt { createHike.createHike(createHikeDto(organizerId)) }
     }
 
     @Then("the hike is created with a unique id")
@@ -724,7 +764,7 @@ class StepsDefinition {
 
     @When("a visitor browses the hikes")
     fun visitorBrowsesHikes() {
-        resultHikeIds = BrowseHikesImpl().browseHikes(BrowseHikesDto())
+        resultHikeIds = browseHikes.browseHikes(BrowseHikesDto())
     }
 
     @Then("the open and full hikes are shown sorted by date")
@@ -755,7 +795,7 @@ class StepsDefinition {
 
     @When("a visitor searches the hikes by trail name")
     fun visitorSearchesHikesByTrailName() {
-        resultHikeIds = BrowseHikesImpl().browseHikes(BrowseHikesDto(trailName = "Pine Trail"))
+        resultHikeIds = browseHikes.browseHikes(BrowseHikesDto(trailName = "Pine Trail"))
     }
 
     @Then("only the hikes on that trail are shown")
@@ -771,7 +811,7 @@ class StepsDefinition {
 
     @When("a visitor searches the hikes by date")
     fun visitorSearchesHikesByDate() {
-        resultHikeIds = BrowseHikesImpl().browseHikes(
+        resultHikeIds = browseHikes.browseHikes(
             BrowseHikesDto(date = LocalDate.now().plusDays(10))
         )
     }
@@ -791,7 +831,7 @@ class StepsDefinition {
 
     @When("a visitor searches the hikes by difficulty")
     fun visitorSearchesHikesByDifficulty() {
-        resultHikeIds = BrowseHikesImpl().browseHikes(BrowseHikesDto(difficulty = "easy"))
+        resultHikeIds = browseHikes.browseHikes(BrowseHikesDto(difficulty = "easy"))
     }
 
     @Then("only the hikes with that difficulty are shown")
@@ -817,7 +857,7 @@ class StepsDefinition {
 
     @When("hiker {string} browses the hikes for their skill level")
     fun hikerBrowsesHikesForSkillLevel(hikerId: String) {
-        resultHikeIds = BrowseHikesImpl().browseHikesForHiker(BrowseHikesForHikerDto(hikerId))
+        resultHikeIds = browseHikes.browseHikesForHiker(BrowseHikesForHikerDto(hikerId))
     }
 
     @Then("the hikes rated {string}, {string} and {string} are shown")
@@ -851,17 +891,19 @@ class StepsDefinition {
 
     @When("organizer {string} cancels hike {string} with a reason")
     fun organizerCancelsHike(organizerId: String, hikeId: String) {
-        attempt { CancelHikeImpl().cancelHike(CancelHikeDto(organizerId, hikeId, "Unsafe weather")) }
+        attempt { cancelHike.cancelHike(CancelHikeDto(organizerId, hikeId, "Unsafe weather")) }
     }
 
     @When("the administrator cancels hike {string} with a reason")
     fun administratorCancelsHike(hikeId: String) {
-        CancelHikeImpl().cancelHike(CancelHikeDto(currentUserProvider.userId ?: "administrator", hikeId, "Emergency"))
+        cancelHike.cancelHike(
+            CancelHikeDto(currentUserProvider.userId ?: "administrator", hikeId, "Emergency")
+        )
     }
 
     @When("organizer {string} cancels hike {string} without a reason")
     fun organizerCancelsWithoutReason(organizerId: String, hikeId: String) {
-        CancelHikeImpl().cancelHike(CancelHikeDto(organizerId, hikeId, ""))
+        attempt { cancelHike.cancelHike(CancelHikeDto(organizerId, hikeId, "")) }
     }
 
     @Then("hike {string} is cancelled")
@@ -889,7 +931,7 @@ class StepsDefinition {
 
     @When("organizer {string} cancels hike {string} with a reason as an unauthorized user")
     fun unauthorizedOrganizerCancelsHike(organizerId: String, hikeId: String) {
-        attempt { CancelHikeImpl().cancelHike(CancelHikeDto(organizerId, hikeId, "Unsafe")) }
+        attempt { cancelHike.cancelHike(CancelHikeDto(organizerId, hikeId, "Unsafe")) }
     }
 
     @Given("hike {string} was created by organizer {string}")
@@ -939,7 +981,7 @@ class StepsDefinition {
 
     @When("the system sends the reminder for hike {string}")
     fun systemSendsReminder(hikeId: String) {
-        SendHikeReminderImpl().sendHikeReminder(SendHikeReminderDto(hikeId))
+        sendHikeReminder.sendHikeReminder(SendHikeReminderDto(hikeId))
     }
 
     @Then("hiker {string} receives a reminder email")
@@ -970,7 +1012,7 @@ class StepsDefinition {
 
     @When("the system closes hike {string}")
     fun systemClosesHike(hikeId: String) {
-        CloseHikeImpl().closeHike(CloseHikeDto(hikeId))
+        closeHike.closeHike(CloseHikeDto(hikeId))
     }
 
     @Then("hike {string} is closed")
@@ -1084,7 +1126,7 @@ class StepsDefinition {
     private fun createHikeDto(
         organizerId: String,
         trailName: String = "trail-1",
-        deadline: LocalDate = LocalDate.now().plusDays(2),
+        deadline: LocalDate = LocalDate.now().plusDays(23),
         startDate: LocalDateTime = LocalDateTime.now().plusDays(30)
     ) = CreateHikeDto(
         organizerId,

@@ -119,6 +119,8 @@ classDiagram
   StatusChange "0..*" ..> "0..1" UserAccount : performedBy
 ```
 
+Une valeur `performedBy` vide indique que le changement d'état est effectué par le système (fermeture, randonnée complète ou réouverture).
+
 ## Inscriptions aux randonnées (hikeregistration)
 
 ```mermaid

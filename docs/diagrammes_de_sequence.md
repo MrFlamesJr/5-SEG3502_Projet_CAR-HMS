@@ -340,7 +340,9 @@ sequenceDiagram
   actor H as Randonneur authentifié
   participant S as CAR-HMS
   H->>S: Annuler l'inscription à une randonnée
-  alt Inscription annulable et aucun randonneur en attente
+  alt Inscription CONFIRMED, randonnée FULL et aucun randonneur en attente
+    S-->>H: Confirmer l'annulation et la réouverture de la randonnée
+  else Inscription CONFIRMED, randonnée OPEN et aucun randonneur en attente
     S-->>H: Confirmer l'annulation et la libération de la place
   else Inscription confirmée annulable et liste d'attente non vide
     S-->>H: Confirmer l'annulation
@@ -396,11 +398,13 @@ sequenceDiagram
       N->>ES: send(email)
       ES-->>N: Envoi terminé
       N-->>RF: Courriel envoyé
-    else L'inscription annulée était CONFIRMED et la liste d'attente est vide
+    else L'inscription annulée était CONFIRMED, la liste d'attente est vide et la randonnée est FULL
       RF->>Hike: reopen()
       RF->>HikeR: save(hike)
       HikeR-->>RF: hike rouverte
       RF->>E: emit(HikeReopened)
+    else L'inscription annulée était CONFIRMED, la liste d'attente est vide et la randonnée est OPEN
+      Note right of RF: La randonnée reste ouverte, aucun changement d'état ni événement HikeReopened.
     else L'inscription annulée était WAITLISTED
       Note right of RF: Aucun transfert de place. L'inscription est retirée de la liste d'attente.
     end

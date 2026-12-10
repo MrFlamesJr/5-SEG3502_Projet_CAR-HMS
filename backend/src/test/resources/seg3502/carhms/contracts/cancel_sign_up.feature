@@ -7,6 +7,16 @@ Feature: Cancel sign-up
     When hiker "hiker-1" cancels the signup for hike "hike-1"
     Then the signup status is "cancelled"
     And the place is released
+    And no HikeReopened event is emitted
+
+  Scenario: A full hike reopens when a confirmed signup is cancelled with no waitlist
+    Given hiker "hiker-1" has a confirmed signup for hike "hike-1"
+    And hike "hike-1" is full
+    And registration for hike "hike-1" has not reached its deadline
+    And no hikers are on the waitlist
+    When hiker "hiker-1" cancels the signup for hike "hike-1"
+    Then the signup status is "cancelled"
+    And hike "hike-1" is reopened
 
   Scenario: Hiker cancels a confirmed signup while there is a waitlist
     Given hiker "hiker-1" has a confirmed signup for hike "hike-1"

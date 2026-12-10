@@ -95,7 +95,7 @@ class HikeRegistrationFacadeImpl(
                 if (promotedHiker != null) {
                     notificationFacade.sendConfirmationEmail(promotedHiker.email)
                 }
-            } else {
+            } else if (hike.hikeStatus == HikeStatus.FULL) {
                 hike.reopen()
                 hikeRepository.save(hike)
                 eventEmitter.emit(HikeReopened(UUID.randomUUID(), Date(), hike.id))

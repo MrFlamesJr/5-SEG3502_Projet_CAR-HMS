@@ -17,10 +17,10 @@ Ce rapport est pour le professeur et les correcteurs. Il contient le modèle du 
 
 ## Description de l'équipe et des rôles
 
-| Membre | Tâches |
-|---|---|
+| Membre | Tâches                                                                                                                           |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------- |
 | Mathys | Diagrammes de classes, diagrammes de séquence des randonnées, code de gestion des randonnées et des inscriptions, steps Cucumber |
-| Clark | Diagrammes de séquence des randonneurs et des inscriptions, code des randonneurs et de l'identité |
+| Clark  | Diagrammes de séquence des randonneurs et des inscriptions, code des randonneurs et de l'identité                                |
 
 ## Hypothèses et décisions de conception
 
@@ -34,6 +34,7 @@ Ce rapport est pour le professeur et les correcteurs. Il contient le modèle du 
 - Une façade peut lire le dépôt d'un autre sous-domaine, par exemple l'inscription lit HikeRepository.
 - Fermer une randonnée et envoyer le rappel sont lancés par une minuterie du système.
 - On a changé BrowseHikes pour qu'il retourne des HikeDto, parce qu'il faut afficher les places restantes.
+- Le courriel de confirmation de liste d'attente confirme l'inscription; la position n'est pas incluse, car le contrat Cucumber ne la spécifie pas.
 
 # Modèle du domaine
 
@@ -628,7 +629,9 @@ sequenceDiagram
   actor H as Randonneur authentifié
   participant S as CAR-HMS
   H->>S: Annuler l'inscription à une randonnée
-  alt Inscription annulable et aucun randonneur en attente
+  alt Inscription CONFIRMED, randonnée FULL et aucun randonneur en attente
+    S-->>H: Confirmer l'annulation et la réouverture de la randonnée
+  else Inscription CONFIRMED, randonnée OPEN et aucun randonneur en attente
     S-->>H: Confirmer l'annulation et la libération de la place
   else Inscription confirmée annulable et liste d'attente non vide
     S-->>H: Confirmer l'annulation
@@ -684,11 +687,13 @@ sequenceDiagram
       N->>ES: send(email)
       ES-->>N: Envoi terminé
       N-->>RF: Courriel envoyé
-    else L'inscription annulée était CONFIRMED et la liste d'attente est vide
+    else L'inscription annulée était CONFIRMED, la liste d'attente est vide et la randonnée est FULL
       RF->>Hike: reopen()
       RF->>HikeR: save(hike)
       HikeR-->>RF: hike rouverte
       RF->>E: emit(HikeReopened)
+    else L'inscription annulée était CONFIRMED, la liste d'attente est vide et la randonnée est OPEN
+      Note right of RF: La randonnée reste ouverte, aucun changement d'état ni événement HikeReopened.
     else L'inscription annulée était WAITLISTED
       Note right of RF: Aucun transfert de place. L'inscription est retirée de la liste d'attente.
     end

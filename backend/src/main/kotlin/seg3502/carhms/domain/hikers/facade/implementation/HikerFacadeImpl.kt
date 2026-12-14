@@ -1,5 +1,6 @@
 package seg3502.carhms.domain.hikers.facade.implementation
 
+import seg3502.carhms.application.dtos.queries.HikerDto
 import seg3502.carhms.application.dtos.queries.RecordOrganizerCertificationDto
 import seg3502.carhms.application.dtos.queries.RegisterHikerDto
 import seg3502.carhms.application.dtos.queries.UpdateHikerInformationDto
@@ -25,8 +26,6 @@ import java.time.Period
 import java.util.Date
 import java.util.UUID
 
-// TODO point 6 : implémenter les opérations de la façade
-// repositories, factories et eventEmitter en private var dans le constructeur, comme AuctionFacadeImpl dans l'exemple
 // les règles et vérifications des features se font ici (pas de service du domaine)
 class HikerFacadeImpl(
     private val hikerRepository: HikerRepository,
@@ -108,6 +107,27 @@ class HikerFacadeImpl(
         hikerRepository.save(hiker)
         eventEmitter.emit(OrganizerCertificationRecorded(UUID.randomUUID(), Date(), hiker.id))
     }
+
+    override fun getHiker(hikerId: String): HikerDto = toHikerDto(requireHiker(hikerId))
+
+    override fun getHikers(): List<HikerDto> = hikerRepository.findAll().map { toHikerDto(it) }
+
+    private fun toHikerDto(hiker: Hiker): HikerDto = HikerDto(
+        hikerId = hiker.id,
+        email = hiker.email,
+        name = hiker.name,
+        phoneNumber = hiker.phoneNumber,
+        homeAddress = hiker.homeAddress,
+        birthDate = hiker.birthDate,
+        emergencyContactName = hiker.emergencyContact.name,
+        emergencyContactPhoneNumber = hiker.emergencyContact.phoneNumber,
+        skillLevel = hiker.skillLevel.name,
+        membershipStatus = hiker.membershipStatus.name,
+        organizerLevel = hiker.organizerLevel?.name,
+        certificateNumber = hiker.organizerCertification?.certificateNumber,
+        certificationIssueDate = hiker.organizerCertification?.issueDate,
+        certificationExpirationDate = hiker.organizerCertification?.expirationDate
+    )
 
     private fun requireHiker(hikerId: String): Hiker =
         hikerRepository.find(hikerId) ?: throw IllegalArgumentException("Hiker does not exist.")

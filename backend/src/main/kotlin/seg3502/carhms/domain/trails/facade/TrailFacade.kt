@@ -1,4 +1,9 @@
 package seg3502.carhms.domain.trails.facade
 
-// pas d'opération pour le L2 : create hike, browse hikes et send hike reminder lisent TrailRepository
-interface TrailFacade
+import seg3502.carhms.application.dtos.queries.GenerateTrailUsageReportDto
+import seg3502.carhms.application.dtos.queries.TrailUsageReportDto
+
+// le rapport d'utilisation d'un sentier compte les randonnées et les participants sur une période
+interface TrailFacade {
+    fun generateTrailUsageReport(reportInfo: GenerateTrailUsageReportDto): TrailUsageReportDto
+}

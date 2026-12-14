@@ -17,7 +17,6 @@ import seg3502.carhms.domain.hikeregistration.events.SignUpConfirmed
 import seg3502.carhms.domain.hikeregistration.events.SignUpCreated
 import seg3502.carhms.domain.identity.events.UserAccountCreated
 
-// TODO point 6 : ajouter une fonction pour retrouver chaque événement émis
 class EventEmitterStub : DomainEventEmitter {
     private val emitted: MutableList<DomainEvent> = ArrayList()
 

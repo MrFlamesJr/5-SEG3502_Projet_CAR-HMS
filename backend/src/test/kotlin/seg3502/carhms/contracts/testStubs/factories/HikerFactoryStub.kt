@@ -8,7 +8,6 @@ import seg3502.carhms.domain.hikers.entities.MembershipStatus
 import seg3502.carhms.domain.hikers.entities.SkillLevel
 import java.util.UUID
 
-// TODO point 6 : construire le Hiker comme AuctionFactoryStub dans l'exemple (id = UUID.randomUUID().toString())
 class HikerFactoryStub : HikerFactory {
     override fun createHiker(hikerInfo: RegisterHikerDto, userId: String): Hiker {
         return Hiker(

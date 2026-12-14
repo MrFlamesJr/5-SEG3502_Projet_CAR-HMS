@@ -635,7 +635,7 @@ class StepsDefinition {
     @Then("a waitlist confirmation email is sent")
     fun aWaitlistConfirmationEmailIsSent() {
         val hiker = hikerRepository.find(hikerId)!!
-        assertTrue(emailService.sentEmails.contains(Email(hiker.email, "You are on the waitlist.")))
+        assertTrue(emailService.sentEmails.contains(Email(hiker.email, "You are on the waitlist. Position: 1.")))
     }
 
     @Then("no additional signup is created")

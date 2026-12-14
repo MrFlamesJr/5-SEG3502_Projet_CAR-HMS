@@ -9,4 +9,7 @@ interface SignUpRepository {
 
     // places restantes, déjà inscrit, liste d'attente, cancel hike, send hike reminder
     fun findByHike(hikeId: String): List<SignUp>
+
+    // liste des inscriptions d'un randonneur
+    fun findByHiker(hikerId: String): List<SignUp>
 }

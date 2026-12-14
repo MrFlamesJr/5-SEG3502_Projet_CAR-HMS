@@ -14,8 +14,8 @@ class NotificationFacadeImpl(
         emailService.send(email)
     }
 
-    override fun sendWaitlistConfirmationEmail(recipient: String) {
-        val email = Email(recipient, "You are on the waitlist.")
+    override fun sendWaitlistConfirmationEmail(recipient: String, position: Int) {
+        val email = Email(recipient, "You are on the waitlist. Position: $position.")
         emailService.send(email)
     }
 

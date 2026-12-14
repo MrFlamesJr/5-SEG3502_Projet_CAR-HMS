@@ -1,14 +1,54 @@
-# `.gitkeep` files
+# CAR-HMS
 
-Git won't commit an empty folder, so each one holds a `.gitkeep`.
+Système de gestion des randonnées du Club de randonnée Cairn (SEG 3502, livrable 3).
 
-The folders are part of the structure this project needs, this is why we are using this trick.
+## Lancer l'application
 
-There are four (now at initial commit):
+Il faut Docker.
 
-- `backend/src/main/kotlin/seg3502/carhms/application/dtos/queries/.gitkeep`
-- `backend/src/main/kotlin/seg3502/carhms/application/usecases/.gitkeep`
-- `backend/src/main/kotlin/seg3502/carhms/domain/.gitkeep`
-- `backend/src/test/resources/seg3502/carhms/contracts/.gitkeep`
+```
+docker compose up --build
+```
 
-**Delete the `.gitkeep` once its folder has real files in it.**
+- backend : http://localhost:8080
+- courriels envoyés (Mailpit) : http://localhost:8025
+
+La première fois, la compilation du backend prend quelques minutes.
+
+Sans Docker, le backend roule avec une base H2 en mémoire (Java 17) :
+
+```
+cd backend
+./gradlew bootRun
+```
+
+## Tests
+
+```
+cd backend
+./gradlew test
+```
+
+## Comptes de test
+
+- administrateur : admin@example.com, mot de passe admin123
+- organisateur de randonnée : organisateur@example.com, mot de passe organisateur123
+- randonneur : randonneur@example.com, mot de passe randonneur123
+
+## Codes d'invitation
+
+CAIRN-001, CAIRN-002, CAIRN-003, CAIRN-004, CAIRN-005 (chaque code sert une seule fois)
+
+## Fermeture et rappels planifiés
+
+Le système ferme les randonnées et envoie les rappels chaque jour à minuit (`CARHMS_JOBS_CRON` dans docker-compose.yml).
+
+Pour ne pas attendre :
+
+1. Dans docker-compose.yml, mettre `CARHMS_JOBS_CRON: "0 * * * * *"` (chaque minute), puis relancer `docker compose up`.
+2. Fermeture : créer une randonnée dont la date limite d'inscription est aujourd'hui. Elle est fermée à la minute suivante.
+3. Rappel : créer une randonnée qui a lieu demain (date limite demain) et s'y inscrire. Le rappel arrive dans Mailpit à la minute suivante.
+
+## Service météo injoignable
+
+Dans docker-compose.yml, mettre `CARHMS_WEATHER_URL: http://adresse-invalide`, puis relancer `docker compose up`. Le rappel est quand même envoyé, sans avertissement météo.

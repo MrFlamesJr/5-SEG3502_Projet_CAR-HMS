@@ -10,6 +10,7 @@ Il faut Docker.
 docker compose up --build
 ```
 
+- application (frontend Angular) : http://localhost:4200
 - backend : http://localhost:8080
 - courriels envoyés (Mailpit) : http://localhost:8025
 
@@ -21,6 +22,16 @@ Sans Docker, le backend roule avec une base H2 en mémoire (Java 17) :
 cd backend
 ./gradlew bootRun
 ```
+
+Pour développer le frontend sans Docker (le backend doit tourner sur le port 8080) :
+
+```
+cd frontend
+npm install
+npm start
+```
+
+L'application est alors sur http://localhost:4200 et `/api` est envoyé au backend.
 
 ## Tests
 

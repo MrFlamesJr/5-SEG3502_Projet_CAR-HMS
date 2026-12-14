@@ -1,0 +1,28 @@
+<header class="topbar">
+  <a class="brand" routerLink="/hikes">CAR-HMS</a>
+  <nav>
+    <a routerLink="/hikes" routerLinkActive="active">Randonnées</a>
+    @if (api.me()?.role === 'HIKER') {
+      <a routerLink="/my-signups" routerLinkActive="active">Mes inscriptions</a>
+      @if (api.isOrganizer()) {
+        <a routerLink="/create-hike" routerLinkActive="active">Créer une randonnée</a>
+      }
+      <a routerLink="/profile" routerLinkActive="active">Mon profil</a>
+    }
+    @if (api.me()?.role === 'ADMINISTRATOR') {
+      <a routerLink="/admin" routerLinkActive="active">Administration</a>
+    }
+  </nav>
+  <div class="session">
+    @if (api.me(); as me) {
+      <span class="role">{{ me.role === 'ADMINISTRATOR' ? 'Administrateur' : 'Randonneur' }}</span>
+      <button type="button" (click)="logout()">Déconnexion</button>
+    } @else {
+      <a routerLink="/login">Connexion</a>
+      <a routerLink="/register">Créer un compte</a>
+    }
+  </div>
+</header>
+<main>
+  <router-outlet />
+</main>

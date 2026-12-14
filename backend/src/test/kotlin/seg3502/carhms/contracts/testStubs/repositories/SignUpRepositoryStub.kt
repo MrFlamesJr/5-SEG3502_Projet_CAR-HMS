@@ -14,4 +14,6 @@ class SignUpRepositoryStub : SignUpRepository {
     override fun find(id: String): SignUp? = signUps[id]
 
     override fun findByHike(hikeId: String): List<SignUp> = signUps.values.filter { it.hikeId == hikeId }
+
+    override fun findByHiker(hikerId: String): List<SignUp> = signUps.values.filter { it.hikerId == hikerId }
 }

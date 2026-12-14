@@ -51,6 +51,24 @@
   le L1 (cas 11, étape 3) affiche les infos de chaque randonnée et ses places restantes, les ids ne suffisaient pas
   trailName et organizerName sont null si le sentier ou l'organisateur n'est pas trouvé
 
+## livrable 3
+
+- façades et cas d'utilisation créés dans infrastructure/BeansConfig.kt, pas d'annotation Spring dans domain et application
+- base H2 en mémoire quand aucune base n'est donnée (./gradlew test, bootRun), Postgres dans docker compose
+- connexion par session Spring Security (cookie), l'entité Session du domaine n'est pas utilisée
+- les contrôleurs remplacent organizerId, userId et hikerId du DTO par ceux de l'utilisateur connecté
+- sentiers : réponse de la couche NCC_Paths_and_Trails (HIKING = Y) copiée dans resources/ncc_trails.geojson
+  un sentier par nom, le premier segment qui a une difficulté et une saison connues
+  la CCN n'a pas de difficulté modérée : Easy = EASY, Difficult = DIFFICULT, Most Difficult = VERY_DIFFICULT
+  point de départ = premier point du tracé (lat,lon), zone = PORTFOLIO, secteur = SECTOR
+- météo : Open-Meteo (gratuit, sans clé), pluie ou neige = précipitations du jour plus grandes que 0
+- courriels : Mailpit dans docker compose, les courriels restent sur la machine
+- fermeture et rappels : une tâche planifiée par jour lit HikeRepository et appelle CloseHike et SendHikeReminder
+- ajouts pour l'interface : getHiker et getHikers (UpdateHiker), getSignUps (CancelSignUp)
+  HikerRepository.findAll et SignUpRepository.findByHiker, stubs mis à jour
+  HikerDto contient aussi la certification, pour le formulaire de l'administrateur
+- le courriel de liste d'attente donne la position (CAR-Req-01, s'inscrire à une randonnée)
+- rapport d'utilisation : randonnées du sentier dont la date est dans la période, participants = inscriptions confirmées
 
 ## AI
 
@@ -59,3 +77,5 @@
 - double check project structure against the example
 
 - contrats
+- aide avec backend du livrable 3 : adapters, sécurité, contrôleurs, docker compose
+- aide avec le rapport du livrable 3 et la maquette

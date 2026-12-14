@@ -16,4 +16,6 @@ class HikerRepositoryStub : HikerRepository {
     override fun findByEmail(email: String): Hiker? = hikers.values.firstOrNull {
         it.email.equals(email, ignoreCase = true)
     }
+
+    override fun findAll(): List<Hiker> = hikers.values.toList()
 }

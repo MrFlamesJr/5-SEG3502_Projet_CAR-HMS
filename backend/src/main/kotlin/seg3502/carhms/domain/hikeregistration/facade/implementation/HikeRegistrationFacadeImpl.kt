@@ -1,6 +1,7 @@
 package seg3502.carhms.domain.hikeregistration.facade.implementation
 
 import seg3502.carhms.application.dtos.queries.CancelSignUpDto
+import seg3502.carhms.application.dtos.queries.SignUpDto
 import seg3502.carhms.application.dtos.queries.SignUpForHikeDto
 import seg3502.carhms.application.services.CurrentUserProvider
 import seg3502.carhms.application.services.DomainEventEmitter
@@ -64,7 +65,8 @@ class HikeRegistrationFacadeImpl(
             val signUp = signUpFactory.createSignUp(signUpInfo, SignUpStatus.WAITLISTED)
             signUpRepository.save(signUp)
             eventEmitter.emit(SignUpCreated(UUID.randomUUID(), Date(), signUp.id, hiker.id, hike.id))
-            notificationFacade.sendWaitlistConfirmationEmail(hiker.email)
+            val position = signUps.count { it.signUpStatus == SignUpStatus.WAITLISTED } + 1
+            notificationFacade.sendWaitlistConfirmationEmail(hiker.email, position)
         }
     }
 
@@ -102,6 +104,17 @@ class HikeRegistrationFacadeImpl(
             }
         }
     }
+
+    override fun getSignUps(hikerId: String): List<SignUpDto> =
+        signUpRepository.findByHiker(hikerId).map {
+            SignUpDto(
+                signUpId = it.id,
+                hikeId = it.hikeId,
+                hikeTitle = hikeRepository.find(it.hikeId)?.title,
+                signedUpAt = it.signedUpAt,
+                signUpStatus = it.signUpStatus.name
+            )
+        }
 
     // comme requireOwnHiker dans HikerFacadeImpl
     private fun requireOwnHiker(hiker: Hiker) {

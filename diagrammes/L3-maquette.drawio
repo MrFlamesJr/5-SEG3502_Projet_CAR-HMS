@@ -1,0 +1,118 @@
+<mxfile>
+  <diagram id="l3-maquette" name="Maquette">
+    <mxGraphModel dx="800" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="c2" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" value="Randonnées (organisateur connecté)" vertex="1">
+          <mxGeometry height="250" width="760" x="20" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="c3" parent="c2" style="rounded=0;whiteSpace=wrap;html=1;" value="Randonnées" vertex="1">
+          <mxGeometry height="30" width="152" x="0" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c4" parent="c2" style="rounded=0;whiteSpace=wrap;html=1;" value="Mes inscriptions" vertex="1">
+          <mxGeometry height="30" width="152" x="152" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c5" parent="c2" style="rounded=0;whiteSpace=wrap;html=1;" value="Mon profil" vertex="1">
+          <mxGeometry height="30" width="152" x="304" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c6" parent="c2" style="rounded=0;whiteSpace=wrap;html=1;" value="Créer une randonnée" vertex="1">
+          <mxGeometry height="30" width="152" x="456" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c7" parent="c2" style="rounded=0;whiteSpace=wrap;html=1;" value="Déconnexion" vertex="1">
+          <mxGeometry height="30" width="152" x="608" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c8" parent="c2" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Sentier" vertex="1">
+          <mxGeometry height="30" width="165" x="20" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="c9" parent="c2" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Date" vertex="1">
+          <mxGeometry height="30" width="165" x="205" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="c10" parent="c2" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Difficulté" vertex="1">
+          <mxGeometry height="30" width="165" x="390" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="c11" parent="c2" style="rounded=1;whiteSpace=wrap;html=1;" value="Rechercher" vertex="1">
+          <mxGeometry height="30" width="140" x="600" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="c12" parent="c2" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="Titre de la randonnée" vertex="1">
+          <mxGeometry height="108" width="560" x="20" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="c13" parent="c12" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;" value="Description" vertex="1">
+          <mxGeometry height="26" width="560" x="0" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c14" parent="c12" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;" value="Sentier, difficulté, organisateur" vertex="1">
+          <mxGeometry height="26" width="560" x="0" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="c15" parent="c12" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=4;spacingRight=4;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;" value="Date et heure, durée, date limite d'inscription" vertex="1">
+          <mxGeometry height="26" width="560" x="0" y="82" as="geometry" />
+        </mxCell>
+        <mxCell id="c16" parent="c2" style="text;html=1;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;" value="Places restantes" vertex="1">
+          <mxGeometry height="30" width="140" x="600" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="c17" parent="c2" style="rounded=1;whiteSpace=wrap;html=1;" value="S'inscrire" vertex="1">
+          <mxGeometry height="30" width="140" x="600" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="c18" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" value="Connexion" vertex="1">
+          <mxGeometry height="210" width="300" x="20" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="c19" parent="c18" style="rounded=0;whiteSpace=wrap;html=1;" value="Randonnées" vertex="1">
+          <mxGeometry height="30" width="150" x="0" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c20" parent="c18" style="rounded=0;whiteSpace=wrap;html=1;" value="Connexion" vertex="1">
+          <mxGeometry height="30" width="150" x="150" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c21" parent="c18" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Courriel" vertex="1">
+          <mxGeometry height="30" width="260" x="20" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="c22" parent="c18" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Mot de passe" vertex="1">
+          <mxGeometry height="30" width="260" x="20" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="c23" parent="c18" style="rounded=1;whiteSpace=wrap;html=1;" value="Se connecter" vertex="1">
+          <mxGeometry height="30" width="120" x="20" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="c24" parent="1" style="swimlane;whiteSpace=wrap;html=1;startSize=30;fillColor=#f5f5f5;strokeColor=#666666;fontColor=#333333;" value="Créer une randonnée" vertex="1">
+          <mxGeometry height="410" width="440" x="340" y="290" as="geometry" />
+        </mxCell>
+        <mxCell id="c25" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;" value="Randonnées" vertex="1">
+          <mxGeometry height="30" width="78" x="0" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c26" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;" value="Mes inscriptions" vertex="1">
+          <mxGeometry height="30" width="95" x="78" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c27" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;" value="Mon profil" vertex="1">
+          <mxGeometry height="30" width="62" x="173" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c28" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;" value="Créer une randonnée" vertex="1">
+          <mxGeometry height="30" width="123" x="235" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c29" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;" value="Déconnexion" vertex="1">
+          <mxGeometry height="30" width="82" x="358" y="30" as="geometry" />
+        </mxCell>
+        <mxCell id="c30" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Titre" vertex="1">
+          <mxGeometry height="30" width="400" x="20" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="c31" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Description" vertex="1">
+          <mxGeometry height="30" width="400" x="20" y="115" as="geometry" />
+        </mxCell>
+        <mxCell id="c32" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Sentier" vertex="1">
+          <mxGeometry height="30" width="400" x="20" y="155" as="geometry" />
+        </mxCell>
+        <mxCell id="c33" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Date et heure de début" vertex="1">
+          <mxGeometry height="30" width="400" x="20" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="c34" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Durée prévue" vertex="1">
+          <mxGeometry height="30" width="400" x="20" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="c35" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Date limite d'inscription" vertex="1">
+          <mxGeometry height="30" width="400" x="20" y="275" as="geometry" />
+        </mxCell>
+        <mxCell id="c36" parent="c24" style="rounded=0;whiteSpace=wrap;html=1;align=left;spacingLeft=10;" value="Capacité" vertex="1">
+          <mxGeometry height="30" width="400" x="20" y="315" as="geometry" />
+        </mxCell>
+        <mxCell id="c37" parent="c24" style="rounded=1;whiteSpace=wrap;html=1;" value="Créer" vertex="1">
+          <mxGeometry height="30" width="120" x="20" y="360" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

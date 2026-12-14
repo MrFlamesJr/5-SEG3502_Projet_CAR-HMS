@@ -11,8 +11,6 @@ import seg3502.carhms.domain.identity.repositories.UserAccountRepository
 import java.util.Date
 import java.util.UUID
 
-// TODO point 6 : implémenter les opérations de la façade
-// repositories, factories, services et eventEmitter dont elle a besoin en private var dans le constructeur, comme AuctionFacadeImpl dans l'exemple
 class IdentityFacadeImpl(
     private val userAccountRepository: UserAccountRepository,
     private val userAccountFactory: UserAccountFactory,
